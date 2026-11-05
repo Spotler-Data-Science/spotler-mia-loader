@@ -31,6 +31,10 @@ REGIONS = [  # region, home path, products path or None, opener, chip, privacy l
      None, "https://spotler.com/sv-se/privacy-statement"),
 ]
 
+# DE and ES request demos by email: button, the question on the start screen, and the old word gone
+DEMO = {"DE": ("Demo anfordern", "Kann ich eine Demo anfordern?", "buchen"),
+        "ES": ("Solicitar una demo", "¿Puedo solicitar una demo?", "eservar")}
+
 results = []
 def check(name, cond, detail=""):
     results.append(bool(cond))
@@ -57,6 +61,7 @@ OPENED = """() => { const s=document.getElementById('mia-start'), ft=document.qu
     const cs=e => e ? getComputedStyle(e) : null;
     return { opener: s ? [...s.querySelectorAll('.mia-intro p')].map(p => p.textContent).join(' ').trim() : null,
              chips: s ? [...s.querySelectorAll('.mia-chip')].map(c => c.textContent.trim()) : [],
+             cards: s ? [...s.querySelectorAll('.mia-card')].map(c => c.textContent.trim()) : [],
              href: a ? a.getAttribute('href') : null, ftText: ft ? ft.textContent : null,
              ftSize: [cs(ft).fontSize, cs(a).fontSize, cs(document.getElementById('mia-dock-ft')).fontSize],
              fonts: { footer: cs(ft).fontFamily, link: cs(a).fontFamily, headline: cs(s && s.querySelector('h2')).fontFamily,
@@ -91,6 +96,10 @@ async def main():
         for region, home, products, opener, chip, link in REGIONS:
             ctx, page, o = await opened(b, home)
             check(f"{region}: opener", o["opener"] == opener, o["opener"])
+            if region in DEMO:
+                card, ask, old = DEMO[region]
+                txt = " | ".join(o["cards"] + o["chips"])
+                check(f"{region}: demo by request ('{card}' button, '{ask}' question)", any(c.startswith(card) for c in o["cards"]) and ask in o["chips"] and old not in txt, txt)
             check(f"{region}: privacy link {link}", o["href"] in (link, None), o["href"])
             check(f"{region}: footer 14px (p, a, row)", o["ftSize"] == ["14px", "14px", "14px"], o["ftSize"])
             bad = {k: v for k, v in o["fonts"].items() if not is_open_sans(v)}

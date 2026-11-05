@@ -23,8 +23,8 @@ SETTINGS.DOCK_CONFIG_URL = "https://marketing.spotler.com/botpress/config.json";
 SETTINGS.DOCK_PROMPTS = {
   en: ["How can Spotler help me?", "Which product fits a webshop?", "Can I book a demo this week?", "How does Spotler use AI?", "What does Spotler cost?"],
   nl: ["Hoe helpt Spotler mijn bedrijf?", "Wat past bij een webshop?", "Kan ik een demo boeken?", "Hoe gebruikt Spotler AI?", "Wat kost Spotler?"],
-  de: ["Wie hilft Spotler meiner Firma?", "Was passt zu einem Onlineshop?", "Kann ich eine Demo buchen?", "Wie nutzt Spotler KI?", "Was kostet Spotler?"],
-  es: ["¿Cómo me ayuda Spotler?", "¿Qué va bien para una tienda?", "¿Puedo reservar una demo?", "¿Cómo usa Spotler la IA?", "¿Cuánto cuesta Spotler?"],
+  de: ["Wie hilft Spotler meiner Firma?", "Was passt zu einem Onlineshop?", "Kann ich eine Demo anfordern?", "Wie nutzt Spotler KI?", "Was kostet Spotler?"],
+  es: ["¿Cómo me ayuda Spotler?", "¿Qué va bien para una tienda?", "¿Puedo solicitar una demo?", "¿Cómo usa Spotler la IA?", "¿Cuánto cuesta Spotler?"],
   sv: ["Hur kan Spotler hjälpa mig?", "Vad passar en webbutik?", "Kan jag boka en demo?", "Hur använder Spotler AI?", "Vad kostar Spotler?"]
 };
 // The bar's text when the chat is closed with a demo booking still open.
@@ -73,5 +73,10 @@ SETTINGS.DOCK_OPENERS = {
   var rows = SETTINGS.DEFAULT_ROWS, i;
   for (i = 0; i < rows.length; i++) {
     if (rows[i].url_match === "*") rows[i].opener = SETTINGS.DOCK_OPENERS[SETTINGS.DOCK_LANG[rows[i].region] || "en"];
+    // DE and ES request demos by email (glossary): "anfordern" / "solicitar", not "buchen" / "reservar"
+    var b = rows[i].buttons || [], j, swap = { "Demo buchen": "Demo anfordern", "Reservar una demo": "Solicitar una demo" };
+    for (j = 0; j < b.length; j++) {
+      if (swap[b[j].label]) b[j] = { label: swap[b[j].label], send: swap[b[j].send] || b[j].send };
+    }
   }
 })();
