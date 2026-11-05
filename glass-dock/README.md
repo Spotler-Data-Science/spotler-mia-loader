@@ -2,7 +2,8 @@
 
 Mia on spotler.com: a glass pill at the bottom of the page that opens into the
 chat, on **every region** (UK, NL, INT, DE, en-DE, ES, SE, AU; not on other
-`/xx-xx` locales). The GTM tag is `dist/mia-glass-dock.gtm.html`.
+`/xx-xx` locales). The GTM tags are `dist/mia-glass-dock-<version>.gtm.html` (live) and
+`dist/mia-glass-dock-<version>.staging.gtm.html` (staging, mia-dev); 1.7 is `dist/mia-glass-dock.gtm.html`.
 It reuses the shared code in `../src/` (Botpress, page table, calendar); the
 old slide-out loader (`../dist/`) is replaced by it.
 
@@ -87,7 +88,7 @@ The production `50-slideout`, `55-embedded` and `90-main` are left out.
 
 ```bash
 node build.mjs                        # production tag (the tests use it too)
-node glass-dock/build.mjs         # → glass-dock/dist/mia-glass-dock.gtm.html
+node glass-dock/build.mjs         # → dist/mia-glass-dock-<version>.gtm.html (live) and .staging.gtm.html
 CHROMIUM=/opt/pw-browsers/chromium python3 glass-dock/test.py
 ```
 
@@ -100,6 +101,29 @@ CHROMIUM=/opt/pw-browsers/chromium python3 glass-dock/test.py
    only shows its preview, the dock takes its slide-out off the page. If an old
    chat is already running, the dock leaves it alone.
 3. Check the console for `[Mia] glass dock glass-dock-…, region …, page …`.
+
+## Hiding the chat for a popup (1.8)
+
+`<html class="mia-hidden">` hides the whole chat (bar, open chat, calendar);
+removing the class brings it back exactly as it was, conversation included.
+CSS only, so it works whenever the class is set, even before the chat loads.
+
+```js
+// popup open:
+document.documentElement.classList.add('mia-hidden');
+// popup close:
+document.documentElement.classList.remove('mia-hidden');
+```
+
+## Look and labels (1.8)
+
+- Open Sans for the whole chat, the Botpress conversation included
+  (`SETTINGS.DOCK_FONT`; spotler.com loads the font, the tag doesn't).
+- The AI / privacy line is pinned to 14px.
+- Privacy links for DE, en-DE, ES, SE and AU in `src/01-dock-settings.js`
+  (en-DE and AU have their own copy of the INT labels).
+- `config-1.8.json`: marketing's page table with the 1.8 wording, for
+  marketing.spotler.com/botpress/config.json.
 
 ## Languages and pages
 

@@ -45,7 +45,7 @@ function createDock(labels, handlers) {
   var ft = el("div", { id: "mia-dock-ft" }, [footerNote(labels)]);
   var dock = el("div", { id: "mia-dock", "class": "mia-glass" }, [chat, pill, ft]);
   document.body.appendChild(dock);
-  try { dock.style.setProperty("--mia-font", getComputedStyle(document.body).fontFamily); } catch (e) {}   // the site's own font
+  dock.style.setProperty("--mia-font", SETTINGS.DOCK_FONT);   // Open Sans, already loaded by the site
 
   // Phones: if the page is shrunk to fit (layout wider than the screen),
   // scale the pill back up so it matches the browser's own toolbar.
@@ -286,11 +286,11 @@ var DOCK_LIVE_CSS =
   ".bpComposerContainer{display:none !important}" +
   ".bpMessageListMarqueeContainer,.bpMessageAvatarContainer{display:none !important}" +
   // laid out exactly like the preview, so the hand-over doesn't re-flow:
-  // the site's font, the preview's spacing (no room kept for a composer),
+  // Open Sans (as the rest of the chat), the preview's spacing (no room kept for a composer),
   // the same bubble padding and text size
   // (":not(#mia-x)" lifts the rule above Botpress's own font rules, which load
-  // after ours and would otherwise win: the chat stays in the site's font)
-  ".bpContainer:not(#mia-x),.bpContainer *:not(#mia-x){font-family:var(--mia-font,inter,sans-serif) !important}" +
+  // after ours and would otherwise win: the chat stays in Open Sans)
+  ".bpContainer:not(#mia-x),.bpContainer *:not(#mia-x){font-family:" + SETTINGS.DOCK_FONT + " !important}" +
   ".bpMessageListContainer{margin-bottom:0 !important;padding:4px !important}" +
   ".bpMessageListViewport{padding:8px 24px 16px !important}" +
   // Mia's replies: a glass bubble like the start screen's question chips (as the preview's)

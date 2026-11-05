@@ -315,7 +315,7 @@ function initWebchat(api) {
         variant: "solid",
         headerVariant: "solid",
         radius: 4,
-        fontFamily: "inter"
+        fontFamily: SETTINGS.BOT_FONT || "inter"   // the glass dock sets Open Sans; the production loader keeps Inter
       }
     })).then(null, function (err) { log("botpress.init failed", err); });
   } catch (e) { log("botpress.init failed", e); }

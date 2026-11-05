@@ -3,7 +3,7 @@
    Every region the production loader covers. The production loader's own
    settings are untouched.
    ================================================================== */
-SETTINGS.VERSION = "glass-dock-1.7";
+SETTINGS.VERSION = "glass-dock-1.8";
 
 // The bot the dock talks to (the production loader's own setting is left
 // alone). Ids: Botpress dashboard -> bot -> Webchat -> Share.
@@ -39,3 +39,39 @@ SETTINGS.DOCK_GAP_MS = 700;       // empty pill between questions
 
 // the visitor closed the chat: it stays closed when they move to another page
 var CLOSED_KEY = "spotler_mia_dock_closed";
+
+// The chat's font: Open Sans, which spotler.com already loads (the tag
+// downloads no font). The dock, the start screen, the preview, the
+// calendar and the live chat (Botpress init and the styles put into it).
+SETTINGS.DOCK_FONT = '"Open Sans", sans-serif';
+SETTINGS.BOT_FONT = SETTINGS.DOCK_FONT;
+
+// Privacy link per region (UK, NL and INT keep the shared loader's). en-DE
+// and en-AU get their own copy of the INT labels, so INT is unchanged.
+(function () {
+  function copy(o) { var c = {}, k; for (k in o) if (o.hasOwnProperty(k)) c[k] = o[k]; return c; }
+  var L = SETTINGS.LABELS;
+  L["en-DE"] = copy(L["int"]); L["en-AU"] = copy(L["int"]);
+  L["de-DE"].privacyUrl = "https://spotler.com/de-de/datenschutzerklaerung";
+  L["en-DE"].privacyUrl = "https://spotler.com/en-de/privacy-statement";
+  L["es-ES"].privacyUrl = "https://spotler.com/es-es/politica-de-privacidad";
+  L["sv-SE"].privacyUrl = "https://spotler.com/sv-se/privacy-statement";
+  L["en-AU"].privacyUrl = "https://spotler.com/en-au/privacy-statement";
+})();
+
+// The greeting from the built-in rows: used for a region the page table has
+// no row for (DE, ES, SE, en-DE, AU in marketing's file) or when no page
+// table can be read. Mia helps, and the right colleague follows up by email.
+SETTINGS.DOCK_OPENERS = {
+  en: "Hi, I’m Mia, Spotler’s AI assistant. I can answer questions about our products, help you book a demo, or make sure the right colleague follows up by email.",
+  nl: "Hoi, ik ben Mia, de AI-assistent van Spotler. Ik beantwoord vragen over onze producten, help je met een demo-afspraak of zorg dat de juiste collega per e-mail contact met je opneemt.",
+  de: "Hallo, ich bin Mia, die KI-Assistentin von Spotler. Ich beantworte Fragen zu unseren Produkten, helfe Ihnen, eine Demo anzufordern, oder sorge dafür, dass sich die passende Ansprechperson per E-Mail bei Ihnen meldet.",
+  es: "Hola, soy Mia, la asistente de IA de Spotler. Respondo preguntas sobre nuestros productos, te ayudo a solicitar una demo o me encargo de que la persona adecuada del equipo te contacte por email.",
+  sv: "Hej, jag är Mia, Spotlers AI-assistent. Jag svarar på frågor om våra produkter, hjälper dig att boka en demo eller ser till att rätt kollega hör av sig till dig via e-post."
+};
+(function () {
+  var rows = SETTINGS.DEFAULT_ROWS, i;
+  for (i = 0; i < rows.length; i++) {
+    if (rows[i].url_match === "*") rows[i].opener = SETTINGS.DOCK_OPENERS[SETTINGS.DOCK_LANG[rows[i].region] || "en"];
+  }
+})();

@@ -67,13 +67,29 @@ for (const { f, p } of files) {
 
 const stamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 const version = /SETTINGS\.VERSION = "([^"]+)"/.exec(readFileSync(join(HERE, "src/01-dock-settings.js"), "utf8"))[1];
-const banner = `/* Spotler Mia ${version} - built ${stamp} - live, every region - source: github.com/Spotler-Data-Science/spotler-mia-loader/glass-dock */`;
+const banner = (where) => `/* Spotler Mia ${version} - built ${stamp} - ${where}, every region - source: github.com/Spotler-Data-Science/spotler-mia-loader/glass-dock */`;
+// Each version gets its own files (glass-dock-1.8 -> mia-glass-dock-1.8.*), so
+// an earlier version's tag in dist/ is never overwritten.
+const OUT = `mia-glass-dock-${version.replace(/^glass-dock-/, "")}`;
 const body = `(function () {\n"use strict";\nvar CSS = ${JSON.stringify(css)};\nvar HTML = ${JSON.stringify(html)};\n${js.join("\n")}\n})();`;
 const min = await minify(body, { ecma: 5, compress: { passes: 2 }, mangle: true, format: { ascii_only: true } });
 if (!min.code) throw new Error("minify failed");
-if (/[^\x00-\x7e]/.test(banner + min.code)) throw new Error("non-ASCII character in the GTM tag");
+if (/[^\x00-\x7e]/.test(banner("") + min.code)) throw new Error("non-ASCII character in the GTM tag");
+
+// The staging tag (mia-dev): the same build with the staging bot and client
+// swapped in for the live ones (01-dock-settings.js). Each ID must occur once.
+const IDS = [
+  ["7fd567ab-816f-4219-9588-ef0fbe77a342", "76065f80-2d7f-43a4-9217-26d320157352"],   // bot: mia-live -> mia-dev
+  ["877f50a2-6eee-4e43-99bd-eb9548fdf9c3", "dadbe1bf-4b11-49a4-ab85-3e9dd59f3254"]    // client: mia-live -> mia-dev
+];
+let staging = min.code;
+for (const [live, dev] of IDS) {
+  if (staging.split(live).length !== 2) throw new Error(`live ID ${live} not found exactly once`);
+  staging = staging.replace(live, dev);
+}
 
 mkdirSync(join(HERE, "dist"), { recursive: true });
-writeFileSync(join(HERE, "dist/mia-glass-dock.gtm.html"), `<script>\n${banner}\n${min.code}\n</script>\n`);
-writeFileSync(join(HERE, "dist/mia-glass-dock.debug.html"), `<script>\n${banner}\n${body}\n</script>\n`);
-console.log(`built ${files.length} files → glass-dock/dist/mia-glass-dock.gtm.html (${(min.code.length / 1024).toFixed(1)} KB)`);
+writeFileSync(join(HERE, `dist/${OUT}.gtm.html`), `<script>\n${banner("live")}\n${min.code}\n</script>\n`);
+writeFileSync(join(HERE, `dist/${OUT}.debug.html`), `<script>\n${banner("live")}\n${body}\n</script>\n`);
+writeFileSync(join(HERE, `dist/${OUT}.staging.gtm.html`), `<script>\n${banner("staging (mia-dev)")}\n${staging}\n</script>\n`);
+console.log(`built ${files.length} files → glass-dock/dist/${OUT}.gtm.html (live) and ${OUT}.staging.gtm.html (staging), ${(min.code.length / 1024).toFixed(1)} KB`);
